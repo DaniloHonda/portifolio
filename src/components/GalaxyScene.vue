@@ -3,9 +3,56 @@ import { onBeforeUnmount, onMounted } from 'vue'
 import * as THREE from 'three'
 import { useLoop } from '@tresjs/core'
 
-const COUNT = 170000
-const RADIUS = 5.4
-const BRANCHES = 3
+// Galáxia espiral vista bem inclinada: núcleo creme, disco interno quente, bordas
+// azuladas, braços enrolados com faixas de poeira marrom e aglomerados alaranjados.
+const props = defineProps({ offsetX: { type: Number, default: 0 } })
+const emit = defineEmits(['ready'])
+
+const R = 6.2
+const R0 = 0.35
+const PITCH = THREE.MathUtils.degToRad(11)
+const DUST_SHIFT = 0.55 // fase da poeira em relação ao braço (borda interna)
+
+let seed = 1712
+function rand() {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+function gauss() {
+  let u = 0
+  while (u === 0) u = rand()
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand())
+}
+const armAngle = (r) => Math.log(Math.max(r, R0) / R0) / Math.tan(PITCH)
+// ondulação lenta dos braços: deixa o desenho menos geométrico
+const wobble = (r, k) => 0.22 * Math.sin(r * 1.7 + k * 2.1) + 0.12 * Math.sin(r * 4.3 + k)
+
+// intensidade dos braços no ponto (r, θ): dois braços principais + ramos menores
+function armDensity(r, th) {
+  const psi = th - armAngle(r) - wobble(r, 0)
+  const main = Math.pow(0.5 + 0.5 * Math.cos(2 * psi), 2.2)
+  const spur = Math.pow(0.5 + 0.5 * Math.cos(4 * psi + 1.3 + Math.sin(r * 2.3)), 3)
+  return { a: 0.25 + 0.6 * main + 0.3 * spur, psi }
+}
+function dustiness(psi, r) {
+  const lane = Math.pow(0.5 + 0.5 * Math.cos(2 * (psi - DUST_SHIFT)), 10)
+  const lane2 = 0.6 * Math.pow(0.5 + 0.5 * Math.cos(4 * (psi - DUST_SHIFT * 0.6) + Math.sin(r * 2.3)), 14)
+  return Math.min(1, lane + lane2)
+}
+
+const C = (h) => new THREE.Color(h)
+const PAL = {
+  core: C('#fff6e6'),
+  cream: C('#fbead2'),
+  tan: C('#e8d4bb'),
+  white: C('#eef2ff'),
+  blue: C('#93b1ff'),
+  deep: C('#5f86f2'),
+  orange: C('#ffad5c'),
+  dust: C('#2b170b')
+}
 
 const vertexShader = /* glsl */ `
   uniform float uTime;
@@ -20,204 +67,238 @@ const vertexShader = /* glsl */ `
   void main() {
     vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
-    float tw = 0.78 + 0.22 * sin(uTime * (0.5 + aRand * 1.8) + aRand * 40.0);
-    gl_PointSize = uSize * aSize * uPixelRatio * (1.0 / -mv.z) * tw;
+    gl_PointSize = clamp(uSize * aSize * uPixelRatio / -mv.z, 1.0, 170.0 * uPixelRatio);
+    float tw = 0.8 + 0.2 * sin(uTime * (0.7 + aRand * 2.2) + aRand * 60.0);
     vColor = aColor;
-    vAlpha = uFade * tw;
+    vAlpha = uFade * mix(1.0, tw, step(0.9, aSize) * step(aSize, 2.6));
   }
 `
-
-const fragmentShader = /* glsl */ `
+const softFragment = /* glsl */ `
   varying vec3 vColor;
   varying float vAlpha;
   void main() {
-    float d = distance(gl_PointCoord, vec2(0.5));
-    float s = pow(1.0 - smoothstep(0.0, 0.5, d), 2.4);
-    if (s < 0.01) discard;
-    gl_FragColor = vec4(vColor * 1.5, s * vAlpha);
+    vec2 p = gl_PointCoord - 0.5;
+    float a = exp(-dot(p, p) * 18.0);
+    if (a < 0.008) discard;
+    gl_FragColor = vec4(vColor, a * vAlpha);
+  }
+`
+const spikeFragment = /* glsl */ `
+  varying vec3 vColor;
+  varying float vAlpha;
+  void main() {
+    vec2 p = gl_PointCoord - 0.5;
+    float core = exp(-dot(p, p) * 90.0);
+    float sx = exp(-abs(p.y) * 70.0) * exp(-abs(p.x) * 7.0);
+    float sy = exp(-abs(p.x) * 70.0) * exp(-abs(p.y) * 7.0);
+    float a = core + 0.55 * (sx + sy);
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(vColor, a * vAlpha);
   }
 `
 
-function gauss() {
-  return (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 2
-}
-
-function buildGeometry() {
-  const extra = 3
-  const n = COUNT + extra
-  const pos = new Float32Array(n * 3)
-  const col = new Float32Array(n * 3)
-  const size = new Float32Array(n)
-  const rnd = new Float32Array(n)
-
-  const cInner = new THREE.Color('#ffd49a')
-  const cMid = new THREE.Color('#f2a874')
-  const cOuter = new THREE.Color('#6a8dff')
-  const cViolet = new THREE.Color('#9a78ff')
-  const cEmber = new THREE.Color('#ff5a4e')
-  const cWhite = new THREE.Color('#ffffff')
-  const tmp = new THREE.Color()
-
-  const bulge = Math.floor(COUNT * 0.15)
-  const haze = Math.floor(COUNT * 0.2)
-  const disc = Math.floor(COUNT * 0.15)
-  let dim = 1
-
-  for (let i = 0; i < COUNT; i++) {
-    const i3 = i * 3
-    let x, y, z, t, s
-    dim = 1
-
-    if (i >= COUNT - disc) {
-      // diffuse disc between the arms
-      const r = 0.3 + -Math.log(1 - Math.random() * 0.97) * 1.5
-      const th = Math.random() * Math.PI * 2
-      x = Math.cos(th) * Math.min(r, RADIUS)
-      z = Math.sin(th) * Math.min(r, RADIUS)
-      y = gauss() * 0.14 * Math.exp(-r * 0.2)
-      t = Math.min(r, RADIUS) / RADIUS
-      tmp.copy(cMid).lerp(cOuter, THREE.MathUtils.smoothstep(t, 0.15, 0.85)).multiplyScalar(0.8)
-      s = 0.35 + Math.random() * 0.8
-    } else if (i >= COUNT - disc - haze) {
-      // wide, dim, large sprites along the arms: the nebulous glow
-      const r = 0.5 + Math.pow(Math.random(), 1.2) * (RADIUS - 0.7)
-      const branch = i % BRANCHES
-      const ang = (branch / BRANCHES) * Math.PI * 2 + r * 0.92
-      const w = 0.35 + r * 0.16
-      x = Math.cos(ang) * r + gauss() * w
-      z = Math.sin(ang) * r + gauss() * w
-      y = gauss() * 0.12
-      t = r / RADIUS
-      tmp.copy(cMid).lerp(cOuter, THREE.MathUtils.smoothstep(t, 0.1, 0.7))
-      if (Math.random() < 0.25) tmp.lerp(cViolet, 0.6)
-      s = 3.2 + Math.random() * 4.2
-      dim = 0.09
-    } else if (i < bulge) {
-      const r = Math.pow(Math.random(), 2.0) * 1.25
-      const th = Math.random() * Math.PI * 2
-      const ph = Math.acos(2 * Math.random() - 1)
-      x = r * Math.sin(ph) * Math.cos(th)
-      z = r * Math.sin(ph) * Math.sin(th)
-      y = r * Math.cos(ph) * 0.5
-      t = r / RADIUS
-      tmp.copy(cInner).lerp(cEmber, Math.random() * 0.3).lerp(cWhite, Math.max(0, 0.22 - r * 0.4))
-      s = 0.45 + Math.random() * 1.3
-    } else {
-      const r = 0.3 + Math.pow(Math.random(), 1.3) * (RADIUS - 0.3)
-      const branch = i % BRANCHES
-      const ang = (branch / BRANCHES) * Math.PI * 2 + r * 0.92
-      const sp = 0.2 + r * 0.1
-      x = Math.cos(ang) * r + gauss() * sp * r * 0.8
-      z = Math.sin(ang) * r + gauss() * sp * r * 0.8
-      y = gauss() * 0.16 * Math.exp(-r * 0.22)
-      t = r / RADIUS
-      const k = THREE.MathUtils.smoothstep(t, 0.1, 0.75)
-      tmp.copy(cMid).lerp(cOuter, k)
-      const roll = Math.random()
-      if (roll < 0.1) tmp.lerp(cViolet, 0.7)
-      else if (roll < 0.125) tmp.lerp(cEmber, 0.85)
-      else if (roll < 0.16) tmp.lerp(cWhite, 0.75)
-      s = 0.32 + Math.random() * 0.95
-      if (Math.random() < 0.012) s *= 2.6
+function layer() {
+  const pos = [], col = [], size = [], rnd = []
+  return {
+    push(x, y, z, c, b, s) {
+      pos.push(x, y, z)
+      col.push(c.r * b, c.g * b, c.b * b)
+      size.push(s)
+      rnd.push(rand())
+    },
+    geometry() {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+      g.setAttribute('aColor', new THREE.Float32BufferAttribute(col, 3))
+      g.setAttribute('aSize', new THREE.Float32BufferAttribute(size, 1))
+      g.setAttribute('aRand', new THREE.Float32BufferAttribute(rnd, 1))
+      return g
     }
-
-    pos[i3] = x
-    pos[i3 + 1] = y
-    pos[i3 + 2] = z
-    const fall = (1.0 - 0.45 * Math.min(1, t * 1.1)) * dim
-    col[i3] = tmp.r * fall
-    col[i3 + 1] = tmp.g * fall
-    col[i3 + 2] = tmp.b * fall
-    size[i] = s
-    rnd[i] = Math.random()
   }
-
-  // soft core glow: a few very large, dim sprites at the center
-  const glow = [
-    { s: 46, c: '#ff7a4a', a: 0.06 },
-    { s: 24, c: '#ffc58a', a: 0.1 },
-    { s: 10, c: '#fff1e0', a: 0.2 }
-  ]
-  glow.forEach((g, k) => {
-    const j = COUNT + k
-    pos[j * 3] = 0
-    pos[j * 3 + 1] = 0
-    pos[j * 3 + 2] = 0
-    tmp.set(g.c)
-    col[j * 3] = tmp.r * g.a
-    col[j * 3 + 1] = tmp.g * g.a
-    col[j * 3 + 2] = tmp.b * g.a
-    size[j] = g.s
-    rnd[j] = 0
-  })
-
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-  geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3))
-  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1))
-  geo.setAttribute('aRand', new THREE.BufferAttribute(rnd, 1))
-  return geo
 }
 
-const geometry = buildGeometry()
-const material = new THREE.ShaderMaterial({
-  vertexShader,
-  fragmentShader,
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-  uniforms: {
-    uTime: { value: 0 },
-    uSize: { value: 30 },
-    uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
-    uFade: { value: 0 }
-  }
-})
+// cor do disco no raio r: creme no centro, bege no meio, azul na borda
+function diskColor(r, out) {
+  const t = r / R
+  if (t < 0.12) return out.copy(PAL.core).lerp(PAL.cream, t / 0.12)
+  if (t < 0.34) return out.copy(PAL.cream).lerp(PAL.tan, (t - 0.12) / 0.22)
+  if (t < 0.5) return out.copy(PAL.tan).lerp(PAL.white, (t - 0.34) / 0.16)
+  return out.copy(PAL.white).lerp(PAL.blue, Math.min(1, (t - 0.5) / 0.28))
+}
 
-const points = new THREE.Points(geometry, material)
-points.frustumCulled = false
+function buildStars() {
+  const L = layer()
+  const c = new THREE.Color()
+
+  // bojo: denso, liso e quente
+  for (let i = 0; i < 30000; i++) {
+    const r = Math.abs(gauss()) * 0.55
+    const th = rand() * Math.PI * 2
+    const ph = Math.acos(2 * rand() - 1)
+    c.copy(PAL.core).lerp(PAL.cream, Math.min(1, r * 1.6))
+    L.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.6, r * Math.sin(ph) * Math.sin(th), c, 0.2 + rand() * 0.15, 0.35 + rand() * 0.5)
+  }
+
+  // disco: amostragem por rejeição na densidade dos braços
+  let made = 0
+  while (made < 120000) {
+    const r = 0.25 + Math.min(R, -Math.log(1 - rand() * 0.993) * 1.75)
+    const th = rand() * Math.PI * 2
+    const { a, psi } = armDensity(r, th)
+    if (rand() > a) continue
+    made++
+    const d = dustiness(psi, r) * (r > 0.6 ? 1 : r / 0.6)
+    const y = gauss() * 0.07 * Math.exp(-r * 0.15)
+    diskColor(r, c)
+    if (r > R * 0.4) c.lerp(PAL.deep, 0.15 + 0.3 * a * Math.min(1, (r / R - 0.4) * 3))
+    let b = (0.45 + 0.55 * a) * (1 - 0.15 * (r / R)) * (1 - 0.8 * d)
+    let s = 0.32 + rand() * 0.45
+    const roll = rand()
+    if (roll < 0.006 && r > 1.2 && r < R * 0.8) { c.copy(PAL.orange); b = 1; s = 1.1 + rand() * 1.3 }
+    else if (roll < 0.02 && r > R * 0.38) { c.copy(PAL.blue).lerp(PAL.white, rand() * 0.5); b = 0.95; s = 1.0 + rand() * 1.2 }
+    L.push(Math.cos(th) * r, y, Math.sin(th) * r, c, b, s)
+  }
+
+  // véu de luz: sprites grandes e fracos que somam o brilho contínuo do disco
+  made = 0
+  while (made < 34000) {
+    const r = 0.2 + Math.min(R, -Math.log(1 - rand() * 0.99) * 1.6)
+    const th = rand() * Math.PI * 2
+    const { a, psi } = armDensity(r, th)
+    if (rand() > 0.35 + 0.65 * a) continue
+    made++
+    const d = dustiness(psi, r) * (r > 0.6 ? 1 : r / 0.6)
+    diskColor(r, c)
+    const b = (0.04 + 0.045 * a) * (1 - 0.2 * (r / R)) * (1 - 0.7 * d)
+    L.push(Math.cos(th) * r, gauss() * 0.06, Math.sin(th) * r, c, b, 3 + rand() * 4)
+  }
+
+  // brilho do núcleo, em camadas
+  ;[
+    { s: 120, c: '#ffcf9a', a: 0.05 },
+    { s: 70, c: '#ffd9ae', a: 0.08 },
+    { s: 38, c: '#ffe9cc', a: 0.14 },
+    { s: 18, c: '#fff4e2', a: 0.18 },
+    { s: 8, c: '#ffffff', a: 0.28 }
+  ].forEach((g) => L.push(0, 0, 0, C(g.c), g.a, g.s))
+
+  return L.geometry()
+}
+
+function buildDust() {
+  const L = layer()
+  for (let i = 0; i < 38000; i++) {
+    const r = 0.55 + Math.pow(rand(), 0.9) * (R * 0.82 - 0.55)
+    const k = rand() < 0.7 ? 0 : 1
+    const base = armAngle(r) + wobble(r, 0) + DUST_SHIFT * (k ? 0.6 : 1)
+    const th = base + (k ? (Math.floor(rand() * 4) * Math.PI) / 2 : Math.floor(rand() * 2) * Math.PI) + gauss() * 0.05
+    const rr = r + gauss() * 0.04
+    const fade = Math.min(1, (r - 0.55) / 0.6) * Math.min(1, (R * 0.82 - r) / 1.2)
+    L.push(Math.cos(th) * rr, gauss() * 0.02, Math.sin(th) * rr, PAL.dust, fade * (k ? 0.6 : 1), 0.8 + rand() * 1.4)
+  }
+  return L.geometry()
+}
+
+function buildSky() {
+  const faint = layer()
+  const bright = layer()
+  for (let i = 0; i < 3200; i++) {
+    const th = rand() * Math.PI * 2
+    const ph = Math.acos(2 * rand() - 1)
+    const r = 45 + rand() * 15
+    const c = rand() < 0.25 ? PAL.blue : rand() < 0.3 ? PAL.cream : PAL.white
+    faint.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th), c, 0.3 + rand() * 0.6, 7 + rand() * 9)
+  }
+  for (let i = 0; i < 26; i++) {
+    const th = rand() * Math.PI * 2
+    const ph = Math.acos(2 * rand() - 1)
+    const c = rand() < 0.5 ? PAL.white : rand() < 0.5 ? PAL.blue : PAL.cream
+    bright.push(40 * Math.sin(ph) * Math.cos(th), 40 * Math.cos(ph), 40 * Math.sin(ph) * Math.sin(th), c, 0.9, 60 + rand() * 90)
+  }
+  return { faint: faint.geometry(), bright: bright.geometry() }
+}
+
+const uniforms = {
+  uTime: { value: 0 },
+  uSize: { value: 26 },
+  uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+  uFade: { value: 0 }
+}
+const dustUniforms = { ...uniforms, uFade: { value: 0 } }
+const additive = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
+const starMat = new THREE.ShaderMaterial({ vertexShader, fragmentShader: softFragment, uniforms, ...additive })
+const spikeMat = new THREE.ShaderMaterial({ vertexShader, fragmentShader: spikeFragment, uniforms, ...additive })
+const dustMat = new THREE.ShaderMaterial({ vertexShader, fragmentShader: softFragment, uniforms: dustUniforms, transparent: true, depthWrite: false, blending: THREE.NormalBlending })
+
+const starGeo = buildStars()
+const dustGeo = buildDust()
+const sky = buildSky()
+
+const stars = new THREE.Points(starGeo, starMat)
+const dust = new THREE.Points(dustGeo, dustMat)
+const faint = new THREE.Points(sky.faint, starMat)
+const bright = new THREE.Points(sky.bright, spikeMat)
+;[stars, dust, faint, bright].forEach((p) => (p.frustumCulled = false))
+dust.renderOrder = 2
 
 const spin = new THREE.Group()
-spin.add(points)
+spin.add(stars, dust)
 const tilt = new THREE.Group()
 tilt.add(spin)
-tilt.position.set(0, 0.55, 0)
-const BASE_Z = -0.38
-tilt.rotation.z = BASE_Z
-tilt.scale.setScalar(0.72)
+const BASE_X = 0.1 // inclinação forte: o disco aparece como uma elipse alongada
+const BASE_Z = 0.42 // eixo maior na diagonal
+tilt.rotation.set(BASE_X, 0, BASE_Z)
+tilt.position.set(0, 0.1, -0.6)
+const skyGroup = new THREE.Group()
+skyGroup.add(faint, bright)
+const root = new THREE.Group()
+root.add(skyGroup, tilt)
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
-
-function onMove(e) {
-  pointer.tx = e.clientX / window.innerWidth - 0.5
-  pointer.ty = e.clientY / window.innerHeight - 0.5
+const pointer = { x: 0, y: 0, tx: 0, ty: 0, speed: 0 }
+let last = null
+const onMove = (e) => {
+  const nx = e.clientX / window.innerWidth - 0.5
+  const ny = e.clientY / window.innerHeight - 0.5
+  if (last) pointer.speed = Math.min(1, pointer.speed + Math.hypot(nx - last.x, ny - last.y) * 3)
+  last = { x: nx, y: ny }
+  pointer.tx = nx
+  pointer.ty = ny
 }
-
-onMounted(() => window.addEventListener('pointermove', onMove, { passive: true }))
+onMounted(() => {
+  window.addEventListener('pointermove', onMove, { passive: true })
+  emit('ready', starGeo.getAttribute('position').count)
+})
 onBeforeUnmount(() => {
   window.removeEventListener('pointermove', onMove)
-  geometry.dispose()
-  material.dispose()
+  ;[starGeo, dustGeo, sky.faint, sky.bright].forEach((g) => g.dispose())
+  ;[starMat, spikeMat, dustMat].forEach((m) => m.dispose())
 })
 
 const { onBeforeRender } = useLoop()
 onBeforeRender(({ delta, elapsed }) => {
-  material.uniforms.uTime.value = elapsed
-  const fade = Math.min(1, elapsed / 2.6)
-  const ease = 1 - Math.pow(1 - fade, 3)
-  material.uniforms.uFade.value = ease
-  tilt.scale.setScalar(0.72 + 0.28 * ease)
+  uniforms.uTime.value = elapsed
+  const k = Math.min(1, elapsed / 2.4)
+  const ease = 1 - Math.pow(1 - k, 3)
+  uniforms.uFade.value = ease
+  dustUniforms.uFade.value = ease * 0.42
+  tilt.position.x = props.offsetX
+  tilt.scale.setScalar(1.02 + 0.1 * ease)
 
-  if (!reduceMotion) spin.rotation.y += delta * 0.045
+  // gira sozinha; mexer o mouse dá um empurrão que se dissipa
+  pointer.speed *= Math.exp(-delta * 1.6)
+  if (!reduceMotion) spin.rotation.y -= delta * (0.035 + pointer.speed * 0.25)
 
-  pointer.x += (pointer.tx - pointer.x) * Math.min(1, delta * 2.5)
-  pointer.y += (pointer.ty - pointer.y) * Math.min(1, delta * 2.5)
-  tilt.rotation.x = pointer.y * 0.16
-  tilt.rotation.z = BASE_Z + pointer.x * 0.14
+  pointer.x += (pointer.tx - pointer.x) * Math.min(1, delta * 2)
+  pointer.y += (pointer.ty - pointer.y) * Math.min(1, delta * 2)
+  tilt.rotation.x = BASE_X + pointer.y * 0.14
+  tilt.rotation.z = BASE_Z - pointer.x * 0.1
+  tilt.rotation.y = pointer.x * 0.12
+  skyGroup.rotation.y = pointer.x * 0.04
+  skyGroup.rotation.x = pointer.y * 0.03
 })
 </script>
 
 <template>
-  <primitive :object="tilt" />
+  <primitive :object="root" />
 </template>

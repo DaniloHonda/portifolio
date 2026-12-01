@@ -1,6 +1,19 @@
+<script setup>
+import { tr } from '../i18n.js'
+</script>
+
 <template>
-  <footer style="background:#040406;border-top:1px solid #1E1F2B;padding:28px 48px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.08em;color:#7A7D90">
-    <span>DANILO HONDA · SÃO PAULO · 2026</span>
-    <a href="#" style="color:#7A7D90;text-decoration:none">VOLTAR AO TOPO ↑</a>
+  <footer>
+    <span>Danilo Honda · São Paulo · 2026</span>
+    <span class="serif">{{ tr({ pt: 'feito com Vue e Three.js; a galáxia é gerada no seu navegador', en: 'built with Vue and Three.js; the galaxy is generated in your browser' }) }}</span>
+    <a href="#">{{ tr({ pt: 'voltar ao topo ↑', en: 'back to top ↑' }) }}</a>
   </footer>
 </template>
+
+<style scoped>
+footer { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: center; padding: 28px max(48px, calc((100vw - 1280px) / 2 + 48px)) 36px; border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
+.serif { font-size: 17px; color: var(--star-2); }
+a { color: var(--star-2); }
+a:hover { color: var(--gold-2); }
+@media (max-width: 860px) { footer { padding: 24px 22px 32px; } }
+</style>
