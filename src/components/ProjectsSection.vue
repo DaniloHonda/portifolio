@@ -26,7 +26,7 @@ const github = ['JurisAI · TypeScript', 'ListfyApp · Dart', 'ListfyAPI · C#',
           :bullets="[
             'ConvNeXt-Small como regressão ordinal, com pré-processamento Ben Graham e ajuste de limiares pelo QWK.',
             'Acurácia de 83% e QWK de 0,83 em 5.270 imagens de teste, contra QWK de 0,28 a 0,45 para os LLMs.',
-            'Deep dive com método, resultados por classe, análise de erros e limitações.'
+            'Deep dive com método, curva de treino, resultados por estágio, matriz de confusão e Grad-CAM.'
           ]"
           :chips="['Python', 'PyTorch', 'timm', 'Deep Learning', 'Visão computacional']"
           :links="[
@@ -63,11 +63,11 @@ const github = ['JurisAI · TypeScript', 'ListfyApp · Dart', 'ListfyAPI · C#',
           title="Dento"
           desc="Assistente pessoal que roda no meu servidor e funciona como app no celular, com agenda, notícias do dia, gastos e conversas com o agente Hermes."
           :bullets="[
-            'Agenda de dia, semana e mês, com eventos criados no app e leitura do Google Agenda.',
-            'Notícias por tema (clima, IA, política e mercado) e painel de gastos com a origem de cada transação.',
-            'Em construção: lembretes, acompanhamento de investimentos, resumo diário e salvamento no segundo cérebro.'
+            'A resposta continua com o app fechado: um job por conversa no servidor, streaming por SSE e retomada de onde parou.',
+            'Agenda, notícias por tema e painel de gastos com a origem de cada transação.',
+            'Avisos por Web Push com fila SQLite, deduplicação e nova tentativa com backoff exponencial.'
           ]"
-          :chips="['Python', 'LLM', 'OMP', 'Hermes', 'Memória persistente']"
+          :chips="['Python', 'PWA', 'SSE', 'SQLite', 'Hermes', 'LLM']"
           :links="[
             { label: 'abrir deep dive ↗', href: 'https://danilohonda.github.io/dento-deepdive/', primary: true },
             { label: 'repositório privado' }
@@ -132,11 +132,11 @@ const github = ['JurisAI · TypeScript', 'ListfyApp · Dart', 'ListfyAPI · C#',
           tag="EM PRODUÇÃO · BI"
           title="Visuais para Power BI"
           desc="Biblioteca proprietária de 16 visuais personalizados, usada pelo time de People Analytics da XP."
-          :bullets="['SLA com mediana e P90, funil com conversão e matriz de calor.', 'Cálculos validados contra a base nominal.']"
+          :bullets="['SLA com mediana e P90, funil com conversão e matriz de calor.', 'A demo roda o código original sobre um host falso do Power BI, com filtros e formatação de verdade.']"
           :chips="['TypeScript', 'Power BI', 'PBIP']"
           :links="[
-            { label: 'abrir demo ↗', href: 'https://danilohonda.github.io/visuais-powerbi-demo', primary: true },
-            { label: 'código ↗', href: 'https://github.com/DaniloHonda/visuais-powerbi-demo' }
+            { label: 'abrir demo ↗', href: 'https://danilohonda.github.io/visuais-powerbi-demo/', primary: true },
+            { label: 'como funciona ↗', href: 'https://danilohonda.github.io/visuais-powerbi-demo/como-funciona.html' }
           ]"
         >
           <template #screen>
