@@ -13,7 +13,7 @@ import { tr } from '../i18n.js'
 <style scoped>
 footer { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; align-items: center; padding: 28px max(48px, calc((100vw - 1280px) / 2 + 48px)) 36px; border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 .serif { font-size: 17px; color: var(--star-2); }
-a { color: var(--star-2); }
+a { color: var(--star-2); display: inline-block; padding: 8px 0; }
 a:hover { color: var(--gold-2); }
 @media (max-width: 860px) { footer { padding: 24px 22px 32px; } }
 </style>

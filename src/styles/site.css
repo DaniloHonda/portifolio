@@ -80,7 +80,7 @@ img { max-width: 100%; display: block; }
 
 /* ---------- utilidades das telas dos cards ---------- */
 .cap{font-family:var(--mono);font-size:10px;letter-spacing:0.12em;color:var(--dim);margin-bottom:8px}
-.fn{height:26px;margin-bottom:5px;background:#6ccbd0;color:#06292b;font-family:var(--mono);font-size:11px;display:flex;align-items:center;padding-left:8px;border-radius:3px}
+.fn{height:26px;min-width:fit-content;padding-right:8px;white-space:nowrap;margin-bottom:5px;background:#6ccbd0;color:#06292b;font-family:var(--mono);font-size:11px;display:flex;align-items:center;padding-left:8px;border-radius:3px}
 .hm{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
 .hm div{height:22px;background:#0f6f76;border-radius:2px;opacity:0.3}
 .hm div:nth-child(2n){opacity:0.55}

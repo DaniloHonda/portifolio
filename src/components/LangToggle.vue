@@ -14,4 +14,5 @@ import { lang } from '../i18n.js'
 button { font: 600 12px/1 var(--mono); letter-spacing: 0.06em; color: var(--dim); background: transparent; border: 0; border-radius: 999px; padding: 8px 11px; cursor: pointer; transition: color 0.2s, background 0.2s; }
 button:hover { color: var(--star); }
 button[aria-pressed='true'] { background: var(--star); color: var(--void); }
+@media (pointer: coarse) { button { padding: 11px 13px; } }
 </style>
