@@ -10,7 +10,8 @@ const L = {
   code: { pt: 'código ↗', en: 'code ↗' },
   open: { pt: 'abrir ↗', en: 'open ↗' },
   demo: { pt: 'abrir demo ↗', en: 'open demo ↗' },
-  how: { pt: 'como funciona ↗', en: 'how it works ↗' }
+  how: { pt: 'como funciona ↗', en: 'how it works ↗' },
+  try: { pt: 'testar o app ↗', en: 'try the app ↗' }
 }
 
 const P = {
@@ -32,12 +33,12 @@ const P = {
   dento: {
     tag: { pt: 'projeto pessoal · agentes de IA', en: 'personal project · AI agents' },
     desc: {
-      pt: 'Assistente pessoal que roda no meu servidor e funciona como app no celular, com agenda, notícias do dia, gastos e conversas com o agente Hermes.',
-      en: 'A personal assistant that runs on my home server and works as a phone app, with calendar, daily news, spending and chats with the Hermes agent.'
+      pt: 'Assistente pessoal que roda no meu servidor e funciona como app no celular, com agenda, notícias, tempo, gastos, investimentos e conversas com o agente Hermes.',
+      en: 'A personal assistant that runs on my home server and works as a phone app, with calendar, news, weather, spending, investments and chats with the Hermes agent.'
     },
     bullets: [
       { pt: 'A resposta continua com o app fechado: um job por conversa no servidor, streaming por SSE e retomada de onde parou.', en: 'Replies keep going with the app closed: one server-side job per chat, SSE streaming and resume from where it stopped.' },
-      { pt: 'Agenda, notícias por tema e painel de gastos com a origem de cada transação.', en: 'Calendar, news by topic and a spending panel that traces every transaction.' },
+      { pt: 'Agenda com lembretes e resumo do dia, gastos com a origem de cada transação e carteira de investimentos pelo Open Finance.', en: 'Calendar with reminders and a daily summary, spending traced to each transaction and an investment portfolio through Open Finance.' },
       { pt: 'Avisos por Web Push com fila SQLite, deduplicação e nova tentativa com backoff exponencial.', en: 'Web Push notifications backed by a SQLite queue, deduplication and exponential backoff retries.' }
     ],
     svg: {
@@ -157,6 +158,7 @@ const P = {
           :chips="['Python', 'PWA', 'SSE', 'SQLite', 'Hermes', 'LLM']"
           :links="[
             { label: tr(L.deep), href: 'https://danilohonda.github.io/dento-deepdive/', primary: true },
+            { label: tr(L.try), href: 'https://danilohonda.github.io/dento-deepdive/#experimente' },
             { label: tr(L.priv) }
           ]"
         >
