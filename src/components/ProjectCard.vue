@@ -1,4 +1,5 @@
 <script setup>
+import { comIdioma } from '../i18n.js'
 defineProps({
   index: String,
   url: String,
@@ -33,7 +34,7 @@ defineProps({
       <div class="chips"><span v-for="c in chips" :key="c">{{ c }}</span></div>
       <div class="links">
         <template v-for="l in links" :key="l.label">
-          <a v-if="l.href" class="btn sm" :class="{ go: l.primary }" :href="l.href" target="_blank" rel="noopener">{{ l.label }}</a>
+          <a v-if="l.href" class="btn sm" :class="{ go: l.primary }" :href="comIdioma(l.href)" target="_blank" rel="noopener">{{ l.label }}</a>
           <span v-else class="btn sm off">{{ l.label }}</span>
         </template>
       </div>
