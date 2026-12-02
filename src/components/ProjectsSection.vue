@@ -3,22 +3,22 @@ import ProjectCard from './ProjectCard.vue'
 import ProjectVideo from './ProjectVideo.vue'
 import { tr, lang } from '../i18n.js'
 
-const github = ['JurisAI · TypeScript', 'ListfyApp · Dart', 'ListfyAPI · C#', 'ProcessamentoDeArquivosgRPC · C++', 'ComputacaoParalela · C++', 'FinancialWeb · PHP']
+const github = ['JurisAI (TypeScript)', 'ListfyApp (Dart)', 'ListfyAPI (C#)', 'ProcessamentoDeArquivosgRPC (C++)', 'ComputacaoParalela (C++)', 'FinancialWeb (PHP)']
 
 const L = {
-  deep: { pt: 'abrir deep dive ↗', en: 'read the deep dive ↗' },
+  deep: { pt: 'abrir deep dive', en: 'read the deep dive' },
   priv: { pt: 'código privado', en: 'private repo' },
-  code: { pt: 'código ↗', en: 'code ↗' },
-  open: { pt: 'abrir ↗', en: 'open ↗' },
-  demo: { pt: 'abrir demo ↗', en: 'open demo ↗' },
-  how: { pt: 'como funciona ↗', en: 'how it works ↗' },
-  try: { pt: 'testar o app ↗', en: 'try the app ↗' }
+  code: { pt: 'código', en: 'code' },
+  open: { pt: 'abrir', en: 'open' },
+  demo: { pt: 'abrir demo', en: 'open demo' },
+  how: { pt: 'como funciona', en: 'how it works' },
+  try: { pt: 'testar o app', en: 'try the app' }
 }
 
 const P = {
   tcc: {
     video: { pt: 'Vídeo: retinografias reais do grau 0 ao 4, depois o caso (a) do artigo na imagem original, com o filtro de Ben Graham e no mapa Grad-CAM', en: 'Video: real fundus photos from stage 0 to 4, then case (a) from the paper as the original image, after Ben Graham’s filter and as a Grad-CAM map' },
-    tag: { pt: 'TCC · visão computacional', en: 'thesis · computer vision' },
+    tag: { pt: 'TCC, visão computacional', en: 'thesis, computer vision' },
     title: { pt: 'Retinopatia diabética', en: 'Diabetic retinopathy' },
     desc: {
       pt: 'Classifica os cinco estágios da doença em fotos de fundo de olho e compara um modelo treinado para a tarefa com LLMs multimodais de uso geral.',
@@ -32,7 +32,7 @@ const P = {
     chips: ['Python', 'PyTorch', 'timm', 'Deep Learning', { pt: 'Visão computacional', en: 'Computer vision' }]
   },
   dento: {
-    tag: { pt: 'projeto pessoal · agentes de IA', en: 'personal project · AI agents' },
+    tag: { pt: 'projeto pessoal, agentes de IA', en: 'personal project, AI agents' },
     desc: {
       pt: 'Assistente pessoal que roda no meu servidor e funciona como app no celular, com agenda, notícias, tempo, gastos, investimentos e conversas com o agente Hermes.',
       en: 'A personal assistant that runs on my home server and works as a phone app, with calendar, news, weather, spending, investments and chats with the Hermes agent.'
@@ -45,7 +45,7 @@ const P = {
     video: { pt: 'Vídeo: o app de demonstração do Dento passando por início, conversa com resposta em streaming, agenda, finanças e investimentos', en: 'Video: the Dento demo app going through home, a streamed chat reply, calendar, finances and investments' }
   },
   pbi: {
-    tag: { pt: 'em produção · BI', en: 'in production · BI' },
+    tag: { pt: 'BI, em produção', en: 'BI, in production' },
     title: { pt: 'Visuais para Power BI', en: 'Power BI visuals' },
     desc: {
       pt: 'Biblioteca proprietária de 16 visuais personalizados, usada pelo time de People Analytics da XP.',
@@ -72,7 +72,7 @@ const P = {
     }
   },
   eco: {
-    tag: { pt: 'protótipo · interface', en: 'prototype · interface' },
+    tag: { pt: 'protótipo de interface', en: 'interface prototype' },
     desc: {
       pt: 'Protótipo da disciplina de Interação Humano-Computador, publicado na Vercel.',
       en: 'A prototype for my Human-Computer Interaction course, deployed on Vercel.'
@@ -80,7 +80,7 @@ const P = {
     chips: ['TypeScript', 'Vercel', { pt: 'IHC', en: 'HCI' }],
     pin: { pt: 'protótipo · IHC', en: 'prototype · HCI' }
   },
-  fullstack: { pt: 'full stack · IA', en: 'full stack · AI' }
+  fullstack: { pt: 'full stack com IA', en: 'full stack with AI' }
 }
 </script>
 
@@ -89,9 +89,7 @@ const P = {
     <div class="inn">
       <div class="head">
         <div>
-          <div class="kicker">{{ tr({ pt: 'projetos', en: 'projects' }) }}</div>
-          <h2 v-if="lang === 'pt'" class="sh">Coisas que eu <em>construí</em> e uso.</h2>
-          <h2 v-else class="sh">Things I <em>built</em> and use.</h2>
+          <h2 class="sh">{{ tr({ pt: 'Projetos', en: 'Projects' }) }}</h2>
         </div>
         <p class="lead">{{ tr({ pt: 'Dados, IA e interface, do protótipo ao produto em uso. Os três primeiros têm um deep dive contando como foram feitos por dentro.', en: 'Data, AI and interfaces, from prototype to product in daily use. The first three come with a deep dive on how they were built.' }) }}</p>
       </div>
@@ -99,7 +97,6 @@ const P = {
       <div class="grid2">
         <ProjectCard
           big
-          index="01"
           accent="#ff8a6b"
           :screen-height="340"
           url="danilohonda.github.io/cpdiabeticretinopathy-demo"
@@ -120,7 +117,6 @@ const P = {
 
         <ProjectCard
           big
-          index="02"
           accent="#4fbf83"
           :screen-height="340"
           url="danilohonda.github.io/dento-deepdive"
@@ -143,7 +139,6 @@ const P = {
 
       <div class="grid3">
         <ProjectCard
-          index="03"
           accent="#6ccbd0"
           url="danilohonda.github.io/visuais-powerbi-demo/como-funciona.html"
           :tag="tr(P.pbi.tag)"
@@ -161,7 +156,6 @@ const P = {
         </ProjectCard>
 
         <ProjectCard
-          index="04"
           accent="#f5b971"
           url="github.com/devBrait/nutrihub-ai-api"
           :tag="tr(P.fullstack)"
@@ -200,7 +194,6 @@ const P = {
         </ProjectCard>
 
         <ProjectCard
-          index="05"
           accent="#9db4ff"
           url="eco-urban-ihc.vercel.app"
           :tag="tr(P.eco.tag)"
@@ -227,7 +220,7 @@ const P = {
       <div class="more">
         <span class="serif">{{ tr({ pt: 'e mais umas dezenas no GitHub:', en: 'and a few dozen more on GitHub:' }) }}</span>
         <div class="chips"><span v-for="g in github" :key="g">{{ g }}</span></div>
-        <a class="btn sm" href="https://github.com/DaniloHonda" target="_blank" rel="noopener">github.com/DaniloHonda ↗</a>
+        <a class="btn sm" href="https://github.com/DaniloHonda" target="_blank" rel="noopener">github.com/DaniloHonda</a>
       </div>
     </div>
   </section>

@@ -8,9 +8,7 @@ import { tr, lang } from '../i18n.js'
     <div class="inn">
       <div class="head">
         <div>
-          <div class="kicker">{{ tr({ pt: 'ferramentas', en: 'tools' }) }}</div>
-          <h2 v-if="lang === 'pt'" class="sh">Com o que eu <em>trabalho</em>.</h2>
-          <h2 v-else class="sh">What I <em>work</em> with.</h2>
+          <h2 class="sh">{{ tr({ pt: 'Ferramentas', en: 'Tools' }) }}</h2>
         </div>
       </div>
       <div class="cols">

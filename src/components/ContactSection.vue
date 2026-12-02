@@ -13,13 +13,11 @@ const label = (l) => { const k = l.replace(/[↗→]/g, '').trim(); return NAMES
   <section id="contato" class="sec contact">
     <div class="glow"></div>
     <div class="inn">
-      <div class="kicker">{{ tr({ pt: 'contato', en: 'contact' }) }}</div>
-      <h2 v-if="lang === 'pt'" class="sh big">Vamos <em>conversar?</em></h2>
-      <h2 v-else class="sh big">Let’s <em>talk.</em></h2>
+      <h2 class="sh big">{{ tr({ pt: 'Contato', en: 'Contact' }) }}</h2>
       <p class="lead">{{ tr({ pt: 'Para oportunidades ou para conversar sobre dados, BI e IA, o jeito mais rápido é por e-mail.', en: 'For opportunities or to talk about data, BI and AI, email is the fastest way to reach me.' }) }}</p>
-      <a v-if="email" class="mail" :href="'mailto:' + email">{{ email }} <span>→</span></a>
+      <a v-if="email" class="mail" :href="'mailto:' + email">{{ email }}</a>
       <div class="row">
-        <a v-for="c in others" :key="c.label" class="btn" :href="c.href" target="_blank" rel="noopener">{{ label(c.label) }} ↗</a>
+        <a v-for="c in others" :key="c.label" class="btn" :href="c.href" target="_blank" rel="noopener">{{ label(c.label) }}</a>
       </div>
     </div>
   </section>

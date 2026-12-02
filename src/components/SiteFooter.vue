@@ -5,7 +5,6 @@ import { tr } from '../i18n.js'
 <template>
   <footer>
     <span>Danilo Honda · São Paulo · 2026</span>
-    <span class="serif">{{ tr({ pt: 'feito com Vue e Three.js; a galáxia é gerada no seu navegador', en: 'built with Vue and Three.js; the galaxy is generated in your browser' }) }}</span>
     <a href="#">{{ tr({ pt: 'voltar ao topo ↑', en: 'back to top ↑' }) }}</a>
   </footer>
 </template>

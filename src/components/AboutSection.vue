@@ -2,7 +2,6 @@
 import { tr, lang } from '../i18n.js'
 
 const T = {
-  kicker: { pt: 'sobre', en: 'about' },
   p: [
     {
       pt: 'Estou no último ano de Ciência da Computação no Mackenzie e trabalho com People Analytics na XP, montando os dashboards e as automações que o time de recrutamento usa no dia a dia.',
@@ -31,14 +30,13 @@ const T = {
   <section id="sobre" class="sec about">
     <div class="inn grid">
       <div>
-        <div class="kicker">{{ tr(T.kicker) }}</div>
-        <h2 v-if="lang === 'pt'" class="sh">Gosto de dado que vira <em>decisão</em>, e de ferramenta que eu mesmo uso.</h2>
-        <h2 v-else class="sh">I like data that turns into <em>decisions</em>, and tools I use myself.</h2>
+        <h2 v-if="lang === 'pt'" class="sh">Gosto de dado que vira decisão, e de ferramenta que eu mesmo uso.</h2>
+        <h2 v-else class="sh">I like data that turns into decisions, and tools I use myself.</h2>
       </div>
       <div class="text">
         <p>{{ tr(T.p[0]) }}</p>
         <p>{{ tr(T.p[1]) }}</p>
-        <p>{{ tr(T.p[2]) }} <span class="serif">{{ tr(T.answer) }}</span></p>
+        <p>{{ tr(T.p[2]) }} {{ tr(T.answer) }}</p>
         <dl>
           <template v-for="([k, v], i) in T.ficha" :key="i">
             <dt>{{ tr(k) }}</dt>
