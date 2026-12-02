@@ -1,5 +1,6 @@
 <script setup>
 import ProjectCard from './ProjectCard.vue'
+import ProjectVideo from './ProjectVideo.vue'
 import { tr, lang } from '../i18n.js'
 
 const github = ['JurisAI · TypeScript', 'ListfyApp · Dart', 'ListfyAPI · C#', 'ProcessamentoDeArquivosgRPC · C++', 'ComputacaoParalela · C++', 'FinancialWeb · PHP']
@@ -16,6 +17,7 @@ const L = {
 
 const P = {
   tcc: {
+    video: { pt: 'Vídeo: retinografias reais do grau 0 ao 4, depois o caso (a) do artigo na imagem original, com o filtro de Ben Graham e no mapa Grad-CAM', en: 'Video: real fundus photos from stage 0 to 4, then case (a) from the paper as the original image, after Ben Graham’s filter and as a Grad-CAM map' },
     tag: { pt: 'TCC · visão computacional', en: 'thesis · computer vision' },
     title: { pt: 'Retinopatia diabética', en: 'Diabetic retinopathy' },
     desc: {
@@ -27,8 +29,7 @@ const P = {
       { pt: 'Acurácia de 83% e QWK de 0,83 em 5.270 imagens de teste, contra QWK de 0,28 a 0,45 para os LLMs.', en: '83% accuracy and 0.83 QWK on 5,270 test images, versus 0.28 to 0.45 QWK for the LLMs.' },
       { pt: 'Deep dive com método, curva de treino, resultados por estágio, matriz de confusão e Grad-CAM.', en: 'Deep dive with method, training curve, per-stage results, confusion matrix and Grad-CAM.' }
     ],
-    chips: ['Python', 'PyTorch', 'timm', 'Deep Learning', { pt: 'Visão computacional', en: 'Computer vision' }],
-    caps: [{ pt: 'ACURÁCIA · CONVNEXT-SMALL', en: 'ACCURACY · CONVNEXT-SMALL' }, { pt: 'KAPPA QUADRÁTICO PONDERADO', en: 'QUADRATIC WEIGHTED KAPPA' }, { pt: 'IMAGENS DE TESTE', en: 'TEST IMAGES' }]
+    chips: ['Python', 'PyTorch', 'timm', 'Deep Learning', { pt: 'Visão computacional', en: 'Computer vision' }]
   },
   dento: {
     tag: { pt: 'projeto pessoal · agentes de IA', en: 'personal project · AI agents' },
@@ -41,15 +42,7 @@ const P = {
       { pt: 'Agenda com lembretes e resumo do dia, gastos com a origem de cada transação e carteira de investimentos pelo Open Finance.', en: 'Calendar with reminders and a daily summary, spending traced to each transaction and an investment portfolio through Open Finance.' },
       { pt: 'Avisos por Web Push com fila SQLite, deduplicação e nova tentativa com backoff exponencial.', en: 'Web Push notifications backed by a SQLite queue, deduplication and exponential backoff retries.' }
     ],
-    svg: {
-      ask: { pt: 'Tenho algo amanhã?', en: 'Anything tomorrow?' },
-      reply: { pt: '2 eventos e 1 notícia relevante', en: '2 events and 1 relevant story' },
-      more: { pt: 'quer que eu marque um lembrete?', en: 'want me to set a reminder?' },
-      agenda: { pt: 'agenda', en: 'calendar' },
-      money: { pt: 'finanças', en: 'finances' },
-      news: { pt: 'notícias', en: 'news' },
-      brain: { pt: 'segundo cérebro', en: 'second brain' }
-    }
+    video: { pt: 'Vídeo: o app de demonstração do Dento passando por início, conversa com resposta em streaming, agenda, finanças e investimentos', en: 'Video: the Dento demo app going through home, a streamed chat reply, calendar, finances and investments' }
   },
   pbi: {
     tag: { pt: 'em produção · BI', en: 'in production · BI' },
@@ -62,11 +55,7 @@ const P = {
       { pt: 'SLA com mediana e P90, funil com conversão e matriz de calor.', en: 'SLA with median and P90, conversion funnel and heat matrix.' },
       { pt: 'A demo roda o código original sobre um host falso do Power BI, com filtros e formatação de verdade.', en: 'The demo runs the original code on a mock Power BI host, with real filters and formatting.' }
     ],
-    screen: {
-      funnel: { pt: 'FUNIL · CONVERSÃO', en: 'FUNNEL · CONVERSION' },
-      heat: { pt: 'MATRIZ DE CALOR', en: 'HEAT MATRIX' },
-      steps: [{ pt: 'Inscrição', en: 'Applied' }, { pt: 'Triagem', en: 'Screening' }, { pt: 'Entrevista', en: 'Interview' }, { pt: 'Decisão', en: 'Decision' }]
-    }
+    video: { pt: 'Vídeo: a demo dos visuais trocando entre card de KPI, funil, matriz de calor, evolução e barras com composição, com dados fictícios', en: 'Video: the visuals demo switching between KPI card, funnel, heat matrix, trend and composite bars, with made-up data' }
   },
   nutri: {
     desc: {
@@ -125,23 +114,7 @@ const P = {
           ]"
         >
           <template #screen>
-            <div class="tcc">
-              <div class="retina"></div>
-              <div class="tcc-stats">
-                <div>
-                  <div class="stat">83%</div>
-                  <div class="cap" style="margin:2px 0 0">{{ tr(P.tcc.caps[0]) }}</div>
-                </div>
-                <div>
-                  <div class="stat">{{ lang === 'pt' ? '0,83' : '0.83' }}</div>
-                  <div class="cap" style="margin:2px 0 0">{{ tr(P.tcc.caps[1]) }}</div>
-                </div>
-                <div>
-                  <div class="stat">{{ lang === 'pt' ? '5.270' : '5,270' }}</div>
-                  <div class="cap" style="margin:2px 0 0">{{ tr(P.tcc.caps[2]) }}</div>
-                </div>
-              </div>
-            </div>
+            <ProjectVideo nome="tcc" :alt="tr(P.tcc.video)" />
           </template>
         </ProjectCard>
 
@@ -163,54 +136,7 @@ const P = {
           ]"
         >
           <template #screen>
-            <svg viewBox="0 0 700 340" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block" role="img" aria-label="Dento orquestra agentes: agenda, notícias, finanças, segundo cérebro e Hermes">
-              <defs>
-                <radialGradient id="dentoOrb" cx="40%" cy="35%" r="70%">
-                  <stop offset="0%" stop-color="#C9F2DA" />
-                  <stop offset="45%" stop-color="#4FBF83" />
-                  <stop offset="100%" stop-color="#14402A" />
-                </radialGradient>
-                <filter id="dentoGlow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur stdDeviation="8" result="b" />
-                  <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-                </filter>
-              </defs>
-              <!-- conexões do orquestrador -->
-              <g stroke="#2A2C3D" stroke-width="1.5" fill="none">
-                <path d="M350 170 L350 62" />
-                <path d="M350 170 L150 120" />
-                <path d="M350 170 L150 228" />
-                <path d="M350 170 L550 120" />
-                <path d="M350 170 L550 228" />
-              </g>
-              <g stroke="#4FBF83" stroke-width="1.5" fill="none" stroke-dasharray="4 6" opacity="0.8">
-                <path d="M350 170 L150 120" />
-                <path d="M350 170 L550 228" />
-              </g>
-              <!-- balão do usuário e resposta do assistente -->
-              <rect x="22" y="22" width="190" height="34" rx="17" fill="#1E1F2B" />
-              <text x="117" y="44" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" fill="#D4D0C6">{{ tr(P.dento.svg.ask) }}</text>
-              <rect x="470" y="268" width="210" height="46" rx="14" fill="#0A0A0F" stroke="#4FBF83" stroke-opacity="0.6" />
-              <text x="575" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#D4D0C6">{{ tr(P.dento.svg.reply) }}</text>
-              <text x="575" y="306" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#7A7D90">{{ tr(P.dento.svg.more) }}</text>
-              <!-- orquestrador -->
-              <circle cx="350" cy="170" r="66" fill="none" stroke="#4FBF83" stroke-opacity="0.3" />
-              <circle cx="350" cy="170" r="48" fill="url(#dentoOrb)" filter="url(#dentoGlow)" />
-              <text x="350" y="176" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="20" fill="#06170e">Dento</text>
-              <!-- agentes -->
-              <g font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">
-                <rect x="290" y="34" width="120" height="30" rx="15" fill="#0A0A0F" stroke="#4FBF83" />
-                <text x="350" y="54" fill="#D4D0C6">Hermes · LLM</text>
-                <rect x="80" y="104" width="140" height="32" rx="16" fill="#0A0A0F" stroke="#3FB6C4" />
-                <text x="150" y="125" fill="#D4D0C6">{{ tr(P.dento.svg.agenda) }}</text>
-                <rect x="80" y="212" width="140" height="32" rx="16" fill="#0A0A0F" stroke="#4FBF83" />
-                <text x="150" y="233" fill="#D4D0C6">{{ tr(P.dento.svg.money) }}</text>
-                <rect x="480" y="104" width="140" height="32" rx="16" fill="#0A0A0F" stroke="#8F7CF0" />
-                <text x="550" y="125" fill="#D4D0C6">{{ tr(P.dento.svg.news) }}</text>
-                <rect x="470" y="212" width="160" height="32" rx="16" fill="#0A0A0F" stroke="#8F7CF0" />
-                <text x="550" y="233" fill="#D4D0C6">{{ tr(P.dento.svg.brain) }}</text>
-              </g>
-            </svg>
+            <ProjectVideo nome="dento" :alt="tr(P.dento.video)" />
           </template>
         </ProjectCard>
       </div>
@@ -230,19 +156,7 @@ const P = {
           ]"
         >
           <template #screen>
-            <div style="padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:start">
-              <div>
-                <div class="cap">{{ tr(P.pbi.screen.funnel) }}</div>
-                <div class="fn" style="width:100%">{{ tr(P.pbi.screen.steps[0]) }}</div>
-                <div class="fn" style="width:78%;opacity:0.85">{{ tr(P.pbi.screen.steps[1]) }}</div>
-                <div class="fn" style="width:54%;opacity:0.65">{{ tr(P.pbi.screen.steps[2]) }}</div>
-                <div class="fn" style="width:40%;opacity:0.5">{{ tr(P.pbi.screen.steps[3]) }}</div>
-              </div>
-              <div>
-                <div class="cap">{{ tr(P.pbi.screen.heat) }}</div>
-                <div class="hm"><div v-for="n in 24" :key="n"></div></div>
-              </div>
-            </div>
+            <ProjectVideo nome="pbi" :bilingue="false" :alt="tr(P.pbi.video)" />
           </template>
         </ProjectCard>
 
@@ -320,29 +234,6 @@ const P = {
 </template>
 
 <style scoped>
-.tcc { height: 100%; display: flex; align-items: center; justify-content: center; gap: 56px; padding: 0 32px; }
-.tcc-stats { display: flex; flex-direction: column; gap: 16px; }
-@media (max-width: 560px) {
-  .tcc { gap: 22px; padding: 0 18px; }
-  .tcc .retina { width: 130px; height: 130px; }
-  .tcc .stat { font-size: 36px; }
-}
-.retina {
-  width: 240px;
-  height: 240px;
-  border-radius: 50%;
-  flex: none;
-  background: radial-gradient(circle at 62% 45%, #f2c879 0, #f2c879 7%, #a33a1e 9%, #5a1810 46%, #1a0707 72%, #050304 74%);
-  box-shadow: 0 0 60px #e5383b44;
-}
-.stat {
-  font-family: var(--display);
-  font-weight: 650;
-  font-size: 54px;
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: var(--star);
-}
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 24px; }
 .more { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 56px; padding-top: 28px; border-top: 1px solid var(--line); }
